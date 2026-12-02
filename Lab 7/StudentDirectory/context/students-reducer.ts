@@ -13,7 +13,8 @@ export type StudentsState = Student[];
 export type StudentsAction =
     | { type: "ADD_STUDENT"; payload: Student }
     | { type: "REMOVE_STUDENT"; payload: string } // payload = student id
-    | { type: "RESET" };
+    | { type: "RESET" }
+    | { type: "LOAD"; payload: Student[] }; // replaces the list with data loaded from AsyncStorage
 
 // ── Reducer function ─────────────────────────────────────
 // Takes current state + an action, returns the next state.
@@ -31,6 +32,11 @@ export function studentsReducer(state: StudentsState, action: StudentsAction): S
         case "RESET":
             // Replace the entire list with the original static data
             return STUDENTS;
+
+        case "LOAD":
+            // Replace the entire list with the saved array from storage.
+            // payload is Student[] — already parsed from JSON.
+            return action.payload;
 
         default:
             // Unknown action — return state unchanged
