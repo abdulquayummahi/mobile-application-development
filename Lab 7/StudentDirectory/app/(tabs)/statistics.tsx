@@ -1,15 +1,16 @@
 // app/(tabs)/statistics.tsx
 
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useMemo } from "react";
-import { ScrollView, StyleSheet, Text, View } from "react-native";
+import { Alert, Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import StatBar from "@/components/stat-bar";
-import { useStudents } from "@/context/students-context";
+import { STORAGE_KEY, useStudents } from "@/context/students-context";
 
 const BAR_COLOURS = ["#0D9488", "#185FA5", "#7C3AED", "#F59E0B", "#EF4444", "#059669"];
 
 export default function Statistics() {
-    const { students } = useStudents();
+    const { students, dispatch } = useStudents();
 
     // Derived value 1: department breakdown
     // Only recomputes when students changes.
@@ -36,6 +37,33 @@ export default function Statistics() {
             .sort((a, b) => b.count - a.count)
             .slice(0, 5);
     }, [students]);
+
+    // Exercise 1: clear the saved list, then restore the default students.
+    // removeItem is awaited first, so storage is empty before RESET triggers the save effect.
+    const clearStorage = async () => {
+        try {
+            await AsyncStorage.removeItem(STORAGE_KEY);
+            dispatch({ type: "RESET" });
+        } catch (err) {
+            console.error("AsyncStorage clear error:", err);
+        }
+    };
+
+    const handleClearStorage = () => {
+        const message = "Delete all saved data and restore the original student list?";
+
+        if (Platform.OS === "web") {
+            if (window.confirm(message)) {
+                clearStorage();
+            }
+            return;
+        }
+
+        Alert.alert("Clear Storage", message, [
+            { text: "Cancel", style: "cancel" },
+            { text: "Clear", style: "destructive", onPress: clearStorage },
+        ]);
+    };
 
     return (
         <SafeAreaView style={styles.screen}>
@@ -64,6 +92,10 @@ export default function Statistics() {
                         </View>
                     ))}
                 </View>
+
+                <Pressable style={styles.clearButton} onPress={handleClearStorage}>
+                    <Text style={styles.clearText}>Clear Storage</Text>
+                </Pressable>
             </ScrollView>
         </SafeAreaView>
     );
@@ -99,4 +131,13 @@ const styles = StyleSheet.create({
     rank: { fontSize: 14, fontWeight: "700", color: "#0D9488", width: 32 },
     skillName: { flex: 1, fontSize: 14, color: "#334155" },
     skillCount: { fontSize: 12, color: "#94A3B8" },
+    clearButton: {
+        paddingVertical: 12,
+        alignItems: "center",
+        borderRadius: 10,
+        borderWidth: 1,
+        borderColor: "#EF4444",
+        backgroundColor: "#FFFFFF",
+    },
+    clearText: { color: "#EF4444", fontSize: 14, fontWeight: "700" },
 });
