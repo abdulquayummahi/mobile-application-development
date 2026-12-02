@@ -1,5 +1,5 @@
 import { router } from "expo-router";
-import { FlatList, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import StudentItem from "@/components/student-item";
 import { Student } from "@/data/students";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -31,7 +31,7 @@ export default function HomeScreen() {
     const debouncedQuery = useDebounce(query, 300);
 
     // NEW (Week 5): read students directly from the global context
-    const { students } = useStudents();
+    const { students, isLoading } = useStudents();
 
     // NEW: State 2: the currently selected student (null = none selected)
     const [selectedStudent, setSelectedStudent] = useState<Student | null>(null);
@@ -59,6 +59,16 @@ export default function HomeScreen() {
             );
         });
     }, [students, debouncedQuery]);
+
+    // NEW (Week 7): while AsyncStorage is still loading, show a spinner instead
+    // of flashing the default list. Placed after every hook.
+    if (isLoading) {
+        return (
+            <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
+                <ActivityIndicator size="large" color="#0D9488" />
+            </View>
+        );
+    }
 
     return (
         // View is the container that contains the list of students.
