@@ -1,5 +1,5 @@
 import { router } from "expo-router";
-import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { ActivityIndicator, Alert, FlatList, Platform, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import StudentItem from "@/components/student-item";
 import { Student } from "@/data/students";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -31,7 +31,7 @@ export default function HomeScreen() {
     const debouncedQuery = useDebounce(query, 300);
 
     // NEW (Week 5): read students directly from the global context
-    const { students, isLoading } = useStudents();
+    const { students, dispatch, isLoading } = useStudents();
 
     // NEW: State 2: the currently selected student (null = none selected)
     const [selectedStudent, setSelectedStudent] = useState<Student | null>(null);
@@ -60,6 +60,28 @@ export default function HomeScreen() {
         });
     }, [students, debouncedQuery]);
 
+    // Week 5 Exercise 1: restore the original list. The save effect persists it.
+    const resetDirectory = () => {
+        dispatch({ type: "RESET" });
+        setSelectedStudent(null);
+    };
+
+    const handleReset = () => {
+        const message = "Restore the original list of students? Any students you added or removed will be lost.";
+
+        if (Platform.OS === "web") {
+            if (window.confirm(message)) {
+                resetDirectory();
+            }
+            return;
+        }
+
+        Alert.alert("Reset Directory", message, [
+            { text: "Cancel", style: "cancel" },
+            { text: "Reset", style: "destructive", onPress: resetDirectory },
+        ]);
+    };
+
     // NEW (Week 7): while AsyncStorage is still loading, show a spinner instead
     // of flashing the default list. Placed after every hook.
     if (isLoading) {
@@ -76,9 +98,14 @@ export default function HomeScreen() {
             <View style={styles.titleBar}>
                 <Text style={styles.title}>Student Directory</Text>
                 {/* NEW (Week 5): navigate to the AddStudent screen, no prop passing needed */}
-                <Pressable style={styles.addButton} onPress={() => router.push("/(tabs)/add-student")}>
-                    <Text style={styles.addButtonText}>+ Add</Text>
-                </Pressable>
+                <View style={styles.actions}>
+                    <Pressable style={styles.resetButton} onPress={handleReset}>
+                        <Text style={styles.addButtonText}>Reset</Text>
+                    </Pressable>
+                    <Pressable style={styles.addButton} onPress={() => router.push("/(tabs)/add-student")}>
+                        <Text style={styles.addButtonText}>+ Add</Text>
+                    </Pressable>
+                </View>
             </View>
 
             {/* update the value and onChangeText function in the Search Bar */}
@@ -136,6 +163,16 @@ const styles = StyleSheet.create({
         fontSize: 20,
         fontWeight: "bold",
         color: "#FFFFFF",
+    },
+    actions: {
+        flexDirection: "row",
+        gap: 8,
+    },
+    resetButton: {
+        backgroundColor: "#EF4444",
+        paddingHorizontal: 14,
+        paddingVertical: 6,
+        borderRadius: 8,
     },
     addButton: {
         backgroundColor: "#0D9488",
