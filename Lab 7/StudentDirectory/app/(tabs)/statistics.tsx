@@ -1,11 +1,11 @@
 // app/(tabs)/statistics.tsx
 
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Alert, Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import StatBar from "@/components/stat-bar";
-import { STORAGE_KEY, useStudents } from "@/context/students-context";
+import { LAST_OPENED_KEY, STORAGE_KEY, useStudents } from "@/context/students-context";
 
 const BAR_COLOURS = ["#0D9488", "#185FA5", "#7C3AED", "#F59E0B", "#EF4444", "#059669"];
 
@@ -37,6 +37,15 @@ export default function Statistics() {
             .sort((a, b) => b.count - a.count)
             .slice(0, 5);
     }, [students]);
+
+    // Exercise 3: read the last-opened time once when this screen mounts
+    const [lastOpened, setLastOpened] = useState<string | null>(null);
+
+    useEffect(() => {
+        AsyncStorage.getItem(LAST_OPENED_KEY)
+            .then((value) => setLastOpened(value))
+            .catch((err) => console.error("AsyncStorage read error:", err));
+    }, []);
 
     // Exercise 1: clear the saved list, then restore the default students.
     // removeItem is awaited first, so storage is empty before RESET triggers the save effect.
@@ -71,6 +80,7 @@ export default function Statistics() {
                 <View style={styles.summaryCard}>
                     <Text style={styles.summaryNumber}>{students.length}</Text>
                     <Text style={styles.summaryLabel}>Total Students</Text>
+                    {lastOpened && <Text style={styles.lastOpened}>Last opened: {new Date(lastOpened).toLocaleString()}</Text>}
                 </View>
 
                 <Text style={styles.sectionTitle}>By Department</Text>
@@ -107,6 +117,7 @@ const styles = StyleSheet.create({
     summaryCard: { backgroundColor: "#0D1F4E", borderRadius: 14, padding: 24, alignItems: "center", marginBottom: 20 },
     summaryNumber: { fontSize: 48, fontWeight: "800", color: "#FFFFFF" },
     summaryLabel: { fontSize: 14, color: "#CCFBF1", marginTop: 4 },
+    lastOpened: { fontSize: 12, color: "#94A3B8", marginTop: 10 },
     sectionTitle: {
         fontSize: 11,
         fontWeight: "700",

@@ -20,6 +20,9 @@ export const STORAGE_KEY = "@student_directory";
 const STUDENT_KEY_PREFIX = "@student_";
 const studentKey = (id: string) => STUDENT_KEY_PREFIX + id;
 
+// Exercise 3: when the app was last opened (ISO date string)
+export const LAST_OPENED_KEY = "@last_opened";
+
 // ── Provider component ───────────────────────────────────
 export function StudentsProvider({ children }: { children: React.ReactNode }) {
     const [students, dispatch] = useReducer(studentsReducer, STUDENTS);
@@ -51,6 +54,8 @@ export function StudentsProvider({ children }: { children: React.ReactNode }) {
         };
 
         load()
+            // Exercise 3: record the open time right after the list is loaded
+            .then(() => AsyncStorage.setItem(LAST_OPENED_KEY, new Date().toISOString()))
             .catch((err) => console.error("AsyncStorage load error:", err))
             .finally(() => setIsLoading(false));
     }, []); // [] — run once on mount only
