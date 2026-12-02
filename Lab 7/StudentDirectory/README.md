@@ -4,6 +4,10 @@ A searchable, scrollable list of student profile cards with a tappable detail vi
 
 **Week 7 lab (AsyncStorage):** the student list is saved to the device and restored on every start, so added or removed students survive closing the app. Includes the optional location field (Section 6) and all four practice exercises.
 
+<p>
+<img src="../../docs/screenshots/lab-7-asyncstorage/01-persistent-list.png" width="220" alt="Persistent list"> <img src="../../docs/screenshots/lab-7-asyncstorage/02-statistics-clear-storage.png" width="220" alt="Statistics with Clear Storage"> <img src="../../docs/screenshots/lab-7-asyncstorage/03-add-student-location.png" width="220" alt="Add student with location">
+</p>
+
 This is the Week 6 project for _Mobile Application Development with React Native & Expo_ at the Department of Computer Science, Faculty of Science and Technology, American International University-Bangladesh (AIUB). It extends the Week 5 StudentDirectory and follows the Week 6 lab manual, "Advanced Hooks — Extending StudentDirectory with a Statistics Screen".
 
 ## Features

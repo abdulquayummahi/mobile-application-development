@@ -4,6 +4,10 @@ A searchable, scrollable list of student profile cards with a tappable detail vi
 
 **Week 6 lab:** debounced search with a `useDebounce` custom hook, `useMemo` and `useCallback` on the directory screen, search bar auto-focus with `useRef` and `forwardRef`, and a Statistics tab (department breakdown, top skills, average skills per student, and a badge showing how many students were added or removed).
 
+<p>
+<img src="../../docs/screenshots/lab-6-advanced-hooks/01-debounced-search.png" width="220" alt="Debounced search"> <img src="../../docs/screenshots/lab-6-advanced-hooks/02-statistics.png" width="220" alt="Statistics">
+</p>
+
 This is the Week 5 project for _Mobile Application Development with React Native & Expo_ at the Department of Computer Science, Faculty of Science and Technology, American International University-Bangladesh (AIUB). It extends the Week 4 StudentDirectory and follows the Week 5 lab manual, "useReducer & useContext — Global State for StudentDirectory".
 
 ## Features

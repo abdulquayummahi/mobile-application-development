@@ -1,50 +1,28 @@
-# Welcome to your Expo app 👋
+# Student Directory: Add Student Form
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+The Student Directory with a form for adding new students, validated live as you type.
 
-## Get started
+<p>
+<img src="../../docs/screenshots/lab-4-add-student-form/01-student-list.png" width="220" alt="Student list"> <img src="../../docs/screenshots/lab-4-add-student-form/02-live-validation.png" width="220" alt="Live validation"> <img src="../../docs/screenshots/lab-4-add-student-form/03-valid-form.png" width="220" alt="Valid form">
+</p>
 
-1. Install dependencies
+## Features
 
-   ```bash
-   npm install
-   ```
+- Controlled form fields kept in one state object
+- Live validation with regex rules for the student ID and email
+- Errors shown only after a field is touched or Submit is pressed
+- Bio character counter, Cancel button and a disabled Submit until the form is valid
+- Simulated network request with a loading spinner, cleaned up if the screen closes
 
-2. Start the app
+## Built With
 
-   ```bash
-   npx expo start
-   ```
+React Native · Expo SDK 54 · Expo Router · TypeScript
 
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+## Run
 
 ```bash
-npm run reset-project
+npm install
+npx expo start
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
-
-## Learn more
-
-To learn more about developing your project with Expo, look at the following resources:
-
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+Scan the QR code with Expo Go, or press `w` to open it in the browser.
