@@ -2,7 +2,7 @@
 
 A searchable, scrollable list of student profile cards with a tappable detail view an "Add Student" form with live validation, global state with `useReducer` and `useContext`, and a Statistics tab built with advanced hooks, built with **React Native**, **Expo**, and **TypeScript**.
 
-**This branch is the starting point for the Week 7 lab (AsyncStorage).** It contains the finished Week 6 code, without the graded Week 6 Lab Task. `@react-native-async-storage/async-storage` is not installed yet: you add it in Section 1 of the lab.
+**Week 7 lab (AsyncStorage):** the student list is saved to the device and restored on every start, so added or removed students survive closing the app. Includes the optional location field (Section 6) and all four practice exercises.
 
 This is the Week 6 project for _Mobile Application Development with React Native & Expo_ at the Department of Computer Science, Faculty of Science and Technology, American International University-Bangladesh (AIUB). It extends the Week 5 StudentDirectory and follows the Week 6 lab manual, "Advanced Hooks — Extending StudentDirectory with a Statistics Screen".
 
@@ -147,6 +147,40 @@ Avatars come from [pravatar.cc](https://pravatar.cc/), a free placeholder image 
 - Custom hooks and generics (`useDebounce<T>`)
 - `useMemo` (caches a value) versus `useCallback` (caches a function)
 - `useRef` (no re-render) versus `useState` (re-renders), and `forwardRef`
+
+## Week 7: AsyncStorage
+
+- **Install:** `npx expo install @react-native-async-storage/async-storage` (and `expo-location` for Section 6).
+- **`LOAD` action:** `studentsReducer` replaces the whole list with the data read from storage in one dispatch.
+- **Load on mount:** `StudentsProvider` reads storage once (`useEffect` with `[]`) and dispatches `LOAD`.
+- **Save on change:** a second `useEffect` with `[students, isLoading]` writes the list whenever it changes. It skips the save while `isLoading` is true, so the defaults never overwrite saved data.
+- **Loading state:** `HomeScreen` shows an `ActivityIndicator` until loading finishes. The check sits after every hook.
+- **Reset:** the Reset button in the title bar dispatches `RESET`, and the save effect persists it.
+- **Location (Section 6, optional):** "Use My Location" on the Add Student form asks for permission, reads the position with `expo-location`, reverse-geocodes it to a city and stores it in the optional `location` field. The detail card shows it.
+
+### Exercise 1: Clear All Data
+
+The Statistics tab has a **Clear Storage** button. After a confirmation (`Alert.alert`, or `window.confirm` on web) it awaits `AsyncStorage.removeItem(STORAGE_KEY)` and then dispatches `RESET`.
+
+### Exercise 2: Multiple Keys
+
+Each student is stored under its own key, `@student_<id>`. `STORAGE_KEY` holds the ordered list of ids. Saving uses one `multiSet()` call and then removes the keys of deleted students with `multiRemove()`. Loading reads the ids and fetches every student with `multiGet()`. Data saved by the single-key version is still loaded and converted on the next save.
+
+Trade-offs compared with one JSON blob:
+
+- **Per-key:** a single student can be read or updated on its own, and one corrupt entry does not break the whole list. It needs more keys, an extra id list to keep the order, and clean-up of keys for removed students.
+- **Single key:** one read and one write, very simple, and the order is kept automatically. Every change rewrites the whole list, which gets slower as the list grows.
+
+### Exercise 3: Last Opened Timestamp
+
+Right after the list is loaded, `StudentsProvider` saves `new Date().toISOString()` under `@last_opened`. The Statistics tab reads it in its own `useEffect([])` and shows "Last opened: [date/time]".
+
+### Exercise 4: Output Tracing
+
+1. **What is dispatched?** `{ type: "LOAD", payload: [{ id: "99", name: "Test User", ... }] }`: the parsed array from storage.
+2. **`students` after the dispatch:** a one-item array containing only Test User. `LOAD` replaces the default 8 students.
+3. **Does the save effect fire?** Not while `isLoading` is still `true`: the effect returns early. When `setIsLoading(false)` runs in `finally`, `isLoading` changes, so the save effect runs once and writes the same loaded list back. Nothing is lost.
+4. **The user adds a student:** `{ type: "ADD_STUDENT", payload: newStudent }` is dispatched. `students` becomes a new array `[newStudent, Test User]` and `isLoading` is `false`, so the save effect fires and stores both students.
 
 ## Common Issues
 
