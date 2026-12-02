@@ -8,6 +8,7 @@ export interface Student {
     bio: string;
     skills: string[];
     avatarUrl: string;
+    location?: string; // optional: city filled in by "Use My Location"
 }
 
 export const STUDENTS: Student[] = [

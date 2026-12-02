@@ -6,6 +6,7 @@ import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text } from "reac
 import { useStudents } from "../context/students-context";
 import { Student } from "../data/students";
 import FormField from "./form-field";
+import LocationField from "./location-field";
 
 // Shape of the form's own state — note skillsText is a single
 // string here; it gets split into an array only on submit.
@@ -15,6 +16,7 @@ interface FormData {
     department: string;
     bio: string;
     skillsText: string;
+    location: string;
 }
 
 interface FormErrors {
@@ -69,6 +71,7 @@ export default function AddStudentForm() {
         department: "",
         bio: "",
         skillsText: "",
+        location: "",
     });
 
     // Separate state — unrelated to form field values
@@ -146,6 +149,7 @@ export default function AddStudentForm() {
                     .map((s) => s.trim())
                     .filter((s) => s.length > 0),
                 avatarUrl: "https://i.pravatar.cc/150?u=" + Date.now(),
+                location: formData.location || undefined,
             };
 
             setIsSubmitting(false);
@@ -213,6 +217,9 @@ export default function AddStudentForm() {
                 placeholder="e.g. React Native, TypeScript, Figma"
                 autoCapitalize="none"
             />
+
+            {/* Section 6 (optional): fill the city from the device's location */}
+            <LocationField value={formData.location} onChange={(city) => updateField("location", city)} />
 
             <Pressable style={[styles.button, !isFormValid && styles.buttonDisabled]} onPress={handleSubmitPress} disabled={!isFormValid || isSubmitting}>
                 {isSubmitting ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.buttonText}>Join Directory</Text>}
