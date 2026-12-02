@@ -1,5 +1,3 @@
-// data/articles.ts
-
 export interface Article {
     id: string;
     title: string;

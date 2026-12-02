@@ -1,4 +1,3 @@
-// app/(tabs)/(home)/[id].tsx
 import { useLocalSearchParams, useNavigation } from "expo-router";
 import { useEffect, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
@@ -29,7 +28,6 @@ export default function ArticleDetail() {
         if (article) {
             navigation.setOptions({
                 title: article.title,
-                // Exercise 2: bookmark toggle in the header
                 headerRight: () => (
                     <Pressable onPress={() => setBookmarked((prev) => !prev)} hitSlop={8}>
                         <Ionicons name={bookmarked ? "bookmark" : "bookmark-outline"} size={22} color="#FFFFFF" />

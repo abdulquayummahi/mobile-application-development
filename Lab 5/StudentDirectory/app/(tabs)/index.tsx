@@ -21,7 +21,6 @@ export default function Index() {
   const [query, setQuery] = useState("");
   const [selectedStudent, setSelectedStudent] = useState<Student | null>(null);
 
-  // If the selected student was removed, this becomes null and the detail panel closes
   const selected = students.find((s) => s.id === selectedStudent?.id) ?? null;
 
   const filtered = students.filter(

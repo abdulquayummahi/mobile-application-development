@@ -4,32 +4,25 @@ import { Student, STUDENTS } from "../../data/students";
 import { SafeAreaView } from "react-native-safe-area-context";
 import SearchBar from "../../components/search-bar";
 import { useState } from "react";
-// NEW: import the StudentDetail component to show student details when selected
 import StudentDetail from "../../components/student-detail";
 
 export default function HomeScreen() {
-  // State 1: the current search query
   const [query, setQuery] = useState<string>("");
 
-  // NEW: State 2: the currently selected student (null = none selected)
   const [selectedStudent, setSelectedStudent] = useState<Student | null>(null);
 
-  // NEW: Toggle selection: tap same student to select and deselect
   const handleSelect = (student: Student) => {
     setSelectedStudent((prev) => (prev?.id === student.id ? null : student));
   };
 
-  // Derived value: filter students based on query
-  // This is NOT state — it is computed from state every render
   const filtered = STUDENTS.filter((s) => {
     return (
-        s.name.toLowerCase().includes(query.toLowerCase()) || // check if name matches query OR
-        s.department.toLowerCase().includes(query.toLowerCase()) // check if department matches query
+        s.name.toLowerCase().includes(query.toLowerCase()) ||
+        s.department.toLowerCase().includes(query.toLowerCase())
     );
   });
 
   return (
-      // View is the container that contains the list of students and search bar
       <SafeAreaView style={styles.container}>
         <View style={styles.titleBar}>
           <Text style={styles.title}>Student Directory</Text>
@@ -40,8 +33,6 @@ export default function HomeScreen() {
         <FlatList
             data={filtered}
             keyExtractor={(item) => item.id}
-            // NEW: update the onPress handler to toggle selection and pass isSelected prop to StudentItem
-            // and the isSelected prop is used to conditionally style the selected student item in the list (e.g., highlight it)
             renderItem={({ item }) => <StudentItem student={item} onPress={handleSelect} isSelected={selectedStudent?.id === item.id} />}
             ListEmptyComponent={
               <View style={styles.empty}>
@@ -50,7 +41,6 @@ export default function HomeScreen() {
             }
         />
 
-        {/* NEW: Detail panel — only shown when a student is selected */}
         {selectedStudent && <StudentDetail student={selectedStudent} />}
       </SafeAreaView>
   );

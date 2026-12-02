@@ -185,7 +185,6 @@ export default function AddStudentForm({onSubmitSuccess, onCancel}: AddStudentFo
                     onChangeText={(text) => updateField("name", text)}
                     onBlur={() => markTouched("name")}
                     placeholder={"e.g. John Doe"}
-                    // error={errors.name}
                     error={getFieldError("name")}
                 />
 
@@ -205,7 +204,6 @@ export default function AddStudentForm({onSubmitSuccess, onCancel}: AddStudentFo
                     onChangeText={(text) => updateField("email", text)}
                     onBlur={() => markTouched("email")}
                     placeholder={"e.g. 22-12345-1@student.aiub.edu"}
-                    // error={errors.email}
                     error={getFieldError("email")}
                 />
 
@@ -215,7 +213,6 @@ export default function AddStudentForm({onSubmitSuccess, onCancel}: AddStudentFo
                     onChangeText={(text) => updateField("department", text)}
                     onBlur={() => markTouched("department")}
                     placeholder={"e.g. Computer Science"}
-                    // error={errors.department}
                     error={getFieldError("department")}
                 />
 
@@ -226,7 +223,6 @@ export default function AddStudentForm({onSubmitSuccess, onCancel}: AddStudentFo
                     onBlur={() => markTouched("bio")}
                     placeholder={"A short sentence about yourself..."}
                     multiline
-                    // error={errors.bio}
                     error={getFieldError("bio")}
                 />
                 <Text style={[
@@ -246,7 +242,6 @@ export default function AddStudentForm({onSubmitSuccess, onCancel}: AddStudentFo
                 />
 
                 <View style={styles.buttonRow}>
-                    {/*Cancel Button*/}
                     <Pressable
                         style={[styles.button, styles.cancelButton]}
                         onPress={handleCancelPress}
@@ -255,7 +250,6 @@ export default function AddStudentForm({onSubmitSuccess, onCancel}: AddStudentFo
                         <Text style={[styles.buttonText, styles.cancelButtonText]}>Cancel</Text>
                     </Pressable>
 
-                    {/* Submit Button*/}
                     <Pressable
                         style={[styles.button, styles.submitButton, !isFormValid && styles.buttonDisabled]}
                         onPress={handleSubmitPress}

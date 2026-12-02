@@ -35,7 +35,6 @@ export default function ProfileCard({ name, studentId, department, bio, skills =
 
             <Text style={styles.bio}>{bio}</Text>
 
-            {/* Skills section */}
             <View style={styles.skillsContainer}>
                 {skills.map((skill, index) => (
                     <View key={index} style={styles.skillBadge}>
@@ -44,7 +43,6 @@ export default function ProfileCard({ name, studentId, department, bio, skills =
                 ))}
             </View>
 
-            {/* Follow button — style changes based on followed state */}
             <TouchableOpacity
                 style={[styles.button, followed && styles.buttonFollowed]}
                 onPress={handleFollow}

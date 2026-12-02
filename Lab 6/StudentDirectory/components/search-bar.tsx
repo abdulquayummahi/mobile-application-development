@@ -1,16 +1,13 @@
-// components/search-bar.tsx
-
 import { forwardRef } from "react";
 import { StyleSheet, TextInput, View } from "react-native";
 
 interface SearchBarProps {
     value: string;
     onChangeText: (text: string) => void;
-    placeholder?: string; // the ? means this prop is optional
-    debounceDelay?: number; // Feature 2: how long (ms) the list waits after typing stops
+    placeholder?: string;
+    debounceDelay?: number;
 }
 
-// forwardRef lets a parent pass a ref down into this component
 const SearchBar = forwardRef<TextInput, SearchBarProps>(
     ({ value, onChangeText, placeholder, debounceDelay = 300 }, ref) => (
         <View style={styles.container}>
@@ -23,7 +20,7 @@ const SearchBar = forwardRef<TextInput, SearchBarProps>(
                 placeholderTextColor="#94A3B8"
                 autoCapitalize="none"
                 autoCorrect={false}
-                clearButtonMode="while-editing" // iOS only: shows × button
+                clearButtonMode="while-editing"
                 returnKeyType="search"
                 accessibilityHint={`Results update ${debounceDelay} ms after you stop typing`}
             />

@@ -1,15 +1,12 @@
-// components/search-bar.tsx
-
 import { forwardRef } from "react";
 import { StyleSheet, TextInput, View } from "react-native";
 
 interface SearchBarProps {
     value: string;
     onChangeText: (text: string) => void;
-    placeholder?: string; // the ? means this prop is optional
+    placeholder?: string;
 }
 
-// forwardRef lets a parent pass a ref down into this component
 const SearchBar = forwardRef<TextInput, SearchBarProps>(({ value, onChangeText, placeholder }, ref) => (
     <View style={styles.container}>
         <TextInput
@@ -21,7 +18,7 @@ const SearchBar = forwardRef<TextInput, SearchBarProps>(({ value, onChangeText, 
             placeholderTextColor="#94A3B8"
             autoCapitalize="none"
             autoCorrect={false}
-            clearButtonMode="while-editing" // iOS only: shows × button
+            clearButtonMode="while-editing"
             returnKeyType="search"
         />
     </View>

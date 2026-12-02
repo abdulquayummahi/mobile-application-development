@@ -1,5 +1,3 @@
-// components/student-detail.tsx
-
 import { Alert, Platform, Pressable, StyleSheet, Text, View } from "react-native";
 import { useStudents } from "../context/students-context";
 import { Student } from "../data/students";
@@ -9,16 +7,12 @@ interface StudentDetailProps {
 }
 
 export default function StudentDetail({ student }: StudentDetailProps) {
-    // Week 5: dispatch is available from the global context
     const { dispatch } = useStudents();
 
     const removeStudent = () => {
         dispatch({ type: "REMOVE_STUDENT", payload: student.id });
     };
 
-    // Ask for confirmation, then remove the student from the global list.
-    // Alert.alert does nothing in the web browser, so on web we use the
-    // browser's own confirm dialog instead.
     const handleRemove = () => {
         const message = `Remove ${student.name} from the directory?`;
 
@@ -37,18 +31,15 @@ export default function StudentDetail({ student }: StudentDetailProps) {
 
     return (
         <View style={styles.card}>
-            {/* Header row: name + department */}
             <Text style={styles.name}>{student.name}</Text>
             <Text style={styles.department}>{student.department}</Text>
             <Text style={styles.idBadge}>ID: {student.studentId}</Text>
 
             <View style={styles.divider} />
 
-            {/* Bio */}
             <Text style={styles.sectionLabel}>About</Text>
             <Text style={styles.bio}>{student.bio}</Text>
 
-            {/* Skills */}
             <Text style={styles.sectionLabel}>Skills</Text>
             <View style={styles.skillsRow}>
                 {student.skills.map((skill, index) => (
@@ -58,7 +49,6 @@ export default function StudentDetail({ student }: StudentDetailProps) {
                 ))}
             </View>
 
-            {/* Week 5: remove this student from the directory */}
             <Pressable style={styles.removeButton} onPress={handleRemove}>
                 <Text style={styles.removeText}>Remove from Directory</Text>
             </Pressable>

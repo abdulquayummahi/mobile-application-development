@@ -1,5 +1,3 @@
-// components/stat-bar.tsx
-
 import { StyleSheet, Text, View } from "react-native";
 
 interface StatBarProps {

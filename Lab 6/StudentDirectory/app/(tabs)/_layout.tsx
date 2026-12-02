@@ -35,7 +35,7 @@ export default function TabLayout() {
         name="add-student"
         options={{
           title: 'Add Student',
-          href: null, // routable but hidden from the tab bar
+          href: null,
           headerShown: true,
           headerTitle: 'Join the Directory',
           headerStyle: { backgroundColor: '#0D1F4E' },

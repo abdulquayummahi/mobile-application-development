@@ -1,9 +1,6 @@
-// components/student-item.tsx
-
 import { Image, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { Student } from "../data/students";
 
-// TypeScript interface — defines exactly what props this component accepts
 interface StudentItemProps {
     student: Student;
     onPress: (student: Student) => void;
@@ -13,10 +10,8 @@ interface StudentItemProps {
 export default function StudentItem({ student, onPress, isSelected }: StudentItemProps) {
     return (
         <TouchableOpacity style={[styles.row, isSelected && styles.rowSelected]} onPress={() => onPress(student)} activeOpacity={0.7}>
-            {/* Avatar image */}
             <Image source={{ uri: student.avatarUrl }} style={styles.avatar} resizeMode="cover" />
 
-            {/* Text content */}
             <View style={styles.info}>
                 <Text style={styles.name} numberOfLines={1}>
                     {student.name}
@@ -27,7 +22,6 @@ export default function StudentItem({ student, onPress, isSelected }: StudentIte
                 <Text style={styles.id}>ID: {student.studentId}</Text>
             </View>
 
-            {/* Chevron indicator */}
             <Text style={styles.chevron}>{isSelected ? "▲" : "▶"}</Text>
         </TouchableOpacity>
     );
@@ -35,8 +29,8 @@ export default function StudentItem({ student, onPress, isSelected }: StudentIte
 
 const styles = StyleSheet.create({
     row: {
-        flexDirection: "row", // lay children horizontally
-        alignItems: "center", // vertically centre within the row
+        flexDirection: "row",
+        alignItems: "center",
         paddingVertical: 12,
         paddingHorizontal: 16,
         backgroundColor: "#FFFFFF",
@@ -44,16 +38,16 @@ const styles = StyleSheet.create({
         borderBottomColor: "#F1F5F9",
     },
     rowSelected: {
-        backgroundColor: "#E1F5EE", // highlight when selected
+        backgroundColor: "#E1F5EE",
     },
     avatar: {
         width: 52,
         height: 52,
-        borderRadius: 26, // half of width/height = circle
+        borderRadius: 26,
         marginRight: 14,
     },
     info: {
-        flex: 1, // take all remaining horizontal space
+        flex: 1,
     },
     name: {
         fontSize: 15,

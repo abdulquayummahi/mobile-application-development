@@ -1,4 +1,3 @@
-// app/(tabs)/(home)/index.tsx
 import { router } from "expo-router";
 import { useState } from "react";
 import { FlatList, StyleSheet, Text, View, ScrollView, TouchableOpacity } from "react-native";

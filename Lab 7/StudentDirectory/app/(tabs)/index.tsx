@@ -5,62 +5,43 @@ import { Student } from "@/data/students";
 import { SafeAreaView } from "react-native-safe-area-context";
 import SearchBar from "@/components/search-bar";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-// NEW: import the StudentDetail component to show student details when selected
 import StudentDetail from "@/components/student-detail";
-// NEW (Week 5): read the student list from the global context
 import { useStudents } from "@/context/students-context";
-// NEW (Week 6): custom debounce hook
 import { useDebounce } from "@/hooks/use-debounce";
 
 export default function HomeScreen() {
-    // State 1: the current search query
     const [query, setQuery] = useState<string>("");
 
-    // NEW (Week 6): a ref to the search TextInput, so we can focus it from code
     const searchRef = useRef<TextInput>(null);
 
-    // NEW (Week 6): focus the search bar 300ms after mount (lets the tab animation finish)
     useEffect(() => {
         const timer = setTimeout(() => {
             searchRef.current?.focus();
         }, 300);
         return () => clearTimeout(timer);
-    }, []); // [] — run once on mount only
+    }, []);
 
-    // NEW (Week 6): debounce the query. The filter only runs 300ms after typing stops
     const debouncedQuery = useDebounce(query, 300);
 
-    // NEW (Week 5): read students directly from the global context
     const { students, dispatch, isLoading } = useStudents();
 
-    // NEW: State 2: the currently selected student (null = none selected)
     const [selectedStudent, setSelectedStudent] = useState<Student | null>(null);
 
-    // NEW: Toggle selection: tap same student to select and deselect
-    // NEW (Week 6): useCallback. Empty deps are correct: only the stable setter is used
     const handleSelect = useCallback((student: Student) => {
         setSelectedStudent((prev) => (prev?.id === student.id ? null : student));
     }, []);
 
-    // NEW (Week 5): derive the selected student from the global list.
-    // If the selected student was removed, this becomes null and the
-    // detail panel closes on its own.
     const selected = students.find((s) => s.id === selectedStudent?.id) ?? null;
 
-    // Derived value: filter students based on query
-    // This is NOT state — it is computed from state.
-    // NEW (Week 6): useMemo. Only recomputes when students or debouncedQuery change.
-    // Tapping a student (setSelectedStudent) does NOT re-run this.
     const filtered = useMemo(() => {
         return students.filter((s) => {
             return (
-                s.name.toLowerCase().includes(debouncedQuery.toLowerCase()) || // check if name matches query OR
-                s.department.toLowerCase().includes(debouncedQuery.toLowerCase()) // check if department matches query
+                s.name.toLowerCase().includes(debouncedQuery.toLowerCase()) ||
+                s.department.toLowerCase().includes(debouncedQuery.toLowerCase())
             );
         });
     }, [students, debouncedQuery]);
 
-    // Week 5 Exercise 1: restore the original list. The save effect persists it.
     const resetDirectory = () => {
         dispatch({ type: "RESET" });
         setSelectedStudent(null);
@@ -82,8 +63,6 @@ export default function HomeScreen() {
         ]);
     };
 
-    // NEW (Week 7): while AsyncStorage is still loading, show a spinner instead
-    // of flashing the default list. Placed after every hook.
     if (isLoading) {
         return (
             <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
@@ -93,11 +72,9 @@ export default function HomeScreen() {
     }
 
     return (
-        // View is the container that contains the list of students.
         <SafeAreaView style={styles.container}>
             <View style={styles.titleBar}>
                 <Text style={styles.title}>Student Directory</Text>
-                {/* NEW (Week 5): navigate to the AddStudent screen, no prop passing needed */}
                 <View style={styles.actions}>
                     <Pressable style={styles.resetButton} onPress={handleReset}>
                         <Text style={styles.addButtonText}>Reset</Text>
@@ -108,23 +85,19 @@ export default function HomeScreen() {
                 </View>
             </View>
 
-            {/* update the value and onChangeText function in the Search Bar */}
             <SearchBar ref={searchRef} value={query} onChangeText={setQuery} />
 
             <FlatList
                 data={filtered}
                 keyExtractor={(item) => item.id}
-                // NEW: update the onPress handler to toggle selection and pass isSelected prop to StudentItem
-                // and the isSelected prop is used to conditionally style the selected student item in the list (e.g., highlight it)
                 renderItem={({ item }) => <StudentItem student={item} onPress={handleSelect} isSelected={selectedStudent?.id === item.id} />}
                 ListEmptyComponent={
                     <View style={styles.empty}>
-                        <Text style={styles.emptyText}>No students match "{query}"</Text>
+                        <Text style={styles.emptyText}>No students match &quot;{query}&quot;</Text>
                     </View>
                 }
             />
 
-            {/* NEW: Detail panel — only shown when a student is selected */}
             {selected && <StudentDetail student={selected} />}
         </SafeAreaView>
     );

@@ -1,5 +1,3 @@
-// app/(tabs)/statistics.tsx
-
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useEffect, useMemo, useState } from "react";
 import { Alert, Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
@@ -12,8 +10,6 @@ const BAR_COLOURS = ["#0D9488", "#185FA5", "#7C3AED", "#F59E0B", "#EF4444", "#05
 export default function Statistics() {
     const { students, dispatch } = useStudents();
 
-    // Derived value 1: department breakdown
-    // Only recomputes when students changes.
     const deptStats = useMemo(() => {
         const counts: Record<string, number> = {};
         students.forEach((s) => {
@@ -24,7 +20,6 @@ export default function Statistics() {
             .sort((a, b) => b.count - a.count);
     }, [students]);
 
-    // Derived value 2: top skills ranking
     const topSkills = useMemo(() => {
         const counts: Record<string, number> = {};
         students.forEach((s) => {
@@ -38,7 +33,6 @@ export default function Statistics() {
             .slice(0, 5);
     }, [students]);
 
-    // Exercise 3: read the last-opened time once when this screen mounts
     const [lastOpened, setLastOpened] = useState<string | null>(null);
 
     useEffect(() => {
@@ -47,8 +41,6 @@ export default function Statistics() {
             .catch((err) => console.error("AsyncStorage read error:", err));
     }, []);
 
-    // Exercise 1: clear the saved list, then restore the default students.
-    // removeItem is awaited first, so storage is empty before RESET triggers the save effect.
     const clearStorage = async () => {
         try {
             await AsyncStorage.removeItem(STORAGE_KEY);

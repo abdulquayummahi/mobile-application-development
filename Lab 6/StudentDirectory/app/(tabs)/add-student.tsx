@@ -1,5 +1,3 @@
-// app/(tabs)/add-student.tsx
-
 import { SafeAreaView } from "react-native-safe-area-context";
 import { StyleSheet } from "react-native";
 import AddStudentForm from "@/components/add-student-form";

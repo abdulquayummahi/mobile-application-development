@@ -1,5 +1,3 @@
-// app/(tabs)/statistics.tsx
-
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -11,8 +9,6 @@ const BAR_COLOURS = ["#0D9488", "#185FA5", "#7C3AED", "#F59E0B", "#EF4444", "#05
 export default function Statistics() {
     const { students } = useStudents();
 
-    // Derived value 1: department breakdown
-    // Only recomputes when students changes.
     const deptStats = useMemo(() => {
         const counts: Record<string, number> = {};
         students.forEach((s) => {
@@ -23,7 +19,6 @@ export default function Statistics() {
             .sort((a, b) => b.count - a.count);
     }, [students]);
 
-    // Derived value 2: top skills ranking
     const topSkills = useMemo(() => {
         const counts: Record<string, number> = {};
         students.forEach((s) => {
@@ -37,14 +32,12 @@ export default function Statistics() {
             .slice(0, 5);
     }, [students]);
 
-    // Feature 1: average number of skills per student
     const avgSkills = useMemo(() => {
         if (!students.length) return "0.0";
         const total = students.reduce((sum, s) => sum + s.skills.length, 0);
         return (total / students.length).toFixed(1);
     }, [students]);
 
-    // Feature 3: remember the previous count and show what changed
     const prevCount = useRef(students.length);
     const [changeBadge, setChangeBadge] = useState<string | null>(null);
 
@@ -54,7 +47,6 @@ export default function Statistics() {
         if (diff === 0) return;
 
         setChangeBadge(diff > 0 ? `↑ ${diff} added` : `↓ ${-diff} removed`);
-        // Clear the badge after 2 seconds
         const timer = setTimeout(() => setChangeBadge(null), 2000);
         return () => clearTimeout(timer);
     }, [students.length]);

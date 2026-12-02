@@ -1,5 +1,3 @@
-// components/location-field.tsx
-
 import * as Location from "expo-location";
 import { useState } from "react";
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";

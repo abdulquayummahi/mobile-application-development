@@ -1,5 +1,3 @@
-// components/add-student-form.tsx
-
 import { router } from "expo-router";
 import { useEffect, useState } from "react";
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text } from "react-native";
@@ -7,8 +5,6 @@ import { useStudents } from "../context/students-context";
 import { Student } from "../data/students";
 import FormField from "./form-field";
 
-// Shape of the form's own state — note skillsText is a single
-// string here; it gets split into an array only on submit.
 interface FormData {
     name: string;
     studentId: string;
@@ -24,18 +20,15 @@ interface FormErrors {
     bio?: string;
 }
 
-// Validation logic — pure function, easy to test and reason about
 function validateForm(data: FormData): FormErrors {
     const newErrors: FormErrors = {};
 
-    // Required field checks
     if (data.name.trim().length === 0) {
         newErrors.name = "Name is required.";
     } else if (data.name.trim().length < 3) {
         newErrors.name = "Name must be at least 3 characters.";
     }
 
-    // Student ID format: NN-NNNNN-N (e.g. 22-12345-1)
     const idPattern = /^\d{2}-\d{5}-\d$/;
     if (data.studentId.trim().length === 0) {
         newErrors.studentId = "Student ID is required.";
@@ -53,16 +46,12 @@ function validateForm(data: FormData): FormErrors {
         newErrors.bio = "Bio must be at least 10 characters.";
     }
 
-    // Skills field is optional — no validation rule
-
     return newErrors;
 }
 
 export default function AddStudentForm() {
-    // Week 5: the form dispatches to the global context directly
     const { dispatch } = useStudents();
 
-    // Combined state — all 5 text fields live together
     const [formData, setFormData] = useState<FormData>({
         name: "",
         studentId: "",
@@ -71,20 +60,15 @@ export default function AddStudentForm() {
         skillsText: "",
     });
 
-    // Separate state — unrelated to form field values
     const [errors, setErrors] = useState<FormErrors>({});
     const [isSubmitting, setIsSubmitting] = useState(false);
 
-    // Tracks which fields have been touched (blurred) by the user
     const [touched, setTouched] = useState<Record<string, boolean>>({});
 
-    // Tracks whether the user has attempted to submit the form
     const [submitAttempted, setSubmitAttempted] = useState(false);
 
-    // Boolean flag used purely to trigger the submit effect below
     const [submitTrigger, setSubmitTrigger] = useState(false);
 
-    // Generic field updater — one function handles all 5 fields
     const updateField = (field: keyof FormData, value: string) => {
         setFormData((prev) => ({ ...prev, [field]: value }));
     };
@@ -93,25 +77,18 @@ export default function AddStudentForm() {
         setTouched((prev) => ({ ...prev, [field]: true }));
     };
 
-    // A field's error is only visible if the user has touched that
-    // field, OR has attempted to submit the form.
     const getFieldError = (field: keyof FormErrors) => {
         return touched[field] || submitAttempted ? errors[field] : undefined;
     };
 
-    // Re-validate automatically whenever any field changes.
-    // The dependency array [formData] means: run this effect
-    // again whenever formData is a new object (i.e. on every keystroke).
     useEffect(() => {
         const newErrors = validateForm(formData);
         setErrors(newErrors);
     }, [formData]);
 
-    // Derived value — not state, computed fresh every render
     const isFormValid = Object.keys(errors).length === 0 && formData.name.length > 0 && formData.studentId.length > 0;
 
     const handleSubmitPress = () => {
-        // Mark every field touched so any remaining errors show
         setTouched((prev) => ({
             ...prev,
             name: true,
@@ -127,13 +104,9 @@ export default function AddStudentForm() {
         }
     };
 
-    // Submit effect
-    // Simulates a network request and dispatches the new student to the
-    // global context after a 1.5 second delay.
     useEffect(() => {
         if (!submitTrigger) return;
 
-        // Simulate a 1.5 second network request
         const timeoutId = setTimeout(() => {
             const newStudent: Student = {
                 id: Date.now().toString(),
@@ -154,9 +127,6 @@ export default function AddStudentForm() {
             router.back();
         }, 1500);
 
-        // Cleanup: if the component unmounts (user navigates away) before
-        // the timeout fires, cancel it. Without this, the callback would
-        // try to update state on an unmounted component.
         return () => {
             clearTimeout(timeoutId);
         };

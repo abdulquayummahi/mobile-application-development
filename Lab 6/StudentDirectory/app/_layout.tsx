@@ -15,7 +15,6 @@ export default function RootLayout() {
 
   return (
     <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      {/* StudentsProvider wraps everything: every screen in the app can call useStudents() */}
       <StudentsProvider>
         <Stack>
           <Stack.Screen name="(tabs)" options={{ headerShown: false }} />

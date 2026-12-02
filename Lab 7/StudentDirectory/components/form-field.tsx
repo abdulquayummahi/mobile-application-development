@@ -1,5 +1,3 @@
-// components/form-field.tsx
-
 import { StyleSheet, Text, TextInput, View } from "react-native";
 
 interface FormFieldProps {
@@ -27,7 +25,6 @@ export default function FormField({ label, value, onChangeText, error, placehold
                 autoCapitalize={autoCapitalize}
                 onBlur={onBlur}
             />
-            {/* Only render the error line when there is an error */}
             {error ? <Text style={styles.errorText}>{error}</Text> : null}
         </View>
     );
