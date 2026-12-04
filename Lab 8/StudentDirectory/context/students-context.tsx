@@ -1,42 +1,38 @@
-import AsyncStorage from "@react-native-async-storage/async-storage";
 import React, { createContext, useContext, useEffect, useReducer, useState } from "react";
-import { STUDENTS } from "../data/students";
+import { api } from "../services/api";
 import { StudentsAction, StudentsState, studentsReducer } from "./students-reducer";
 
 interface StudentsContextValue {
     students: StudentsState;
     dispatch: React.Dispatch<StudentsAction>;
     isLoading: boolean;
+    error: string | null;
 }
 
 const StudentsContext = createContext<StudentsContextValue | null>(null);
 
-export const STORAGE_KEY = "@student_directory";
+interface StudentsProviderProps {
+    children: React.ReactNode;
+}
 
-export function StudentsProvider({ children }: { children: React.ReactNode }) {
-    const [students, dispatch] = useReducer(studentsReducer, STUDENTS);
+export function StudentsProvider({ children }: StudentsProviderProps) {
+    const [students, dispatch] = useReducer(studentsReducer, []);
     const [isLoading, setIsLoading] = useState(true);
+    const [error, setError] = useState<string | null>(null);
 
     useEffect(() => {
-        AsyncStorage.getItem(STORAGE_KEY)
-            .then((raw) => {
-                if (raw) {
-                    const saved = JSON.parse(raw) as StudentsState;
-                    dispatch({ type: "LOAD", payload: saved });
-                }
+        api.get<StudentsState>("/students")
+            .then(({ data }) => {
+                dispatch({ type: "LOAD", payload: data });
             })
-            .catch((err) => console.error("AsyncStorage load error:", err))
+            .catch((err) => {
+                setError("Could not load students. Is the server running?");
+                console.error(err);
+            })
             .finally(() => setIsLoading(false));
     }, []);
 
-    useEffect(() => {
-        if (isLoading) return;
-        AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(students)).catch((err) =>
-            console.error("AsyncStorage save error:", err)
-        );
-    }, [students, isLoading]);
-
-    return <StudentsContext.Provider value={{ students, dispatch, isLoading }}>{children}</StudentsContext.Provider>;
+    return <StudentsContext.Provider value={{ students, dispatch, isLoading, error }}>{children}</StudentsContext.Provider>;
 }
 
 export function useStudents(): StudentsContextValue {
