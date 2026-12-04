@@ -1,6 +1,6 @@
 # Mobile App Development with React Native & Expo
 
-A collection of seven mobile apps I built step by step with **React Native**, **Expo** and **TypeScript**. Each project adds a new real-world skill, from reusable components to navigation, form validation, global state, performance hooks and on-device storage.
+A collection of eight mobile apps I built step by step with **React Native**, **Expo** and **TypeScript**. Each project adds a new real-world skill, from reusable components to navigation, form validation, global state, performance hooks, on-device storage and a REST API backend.
 
 ![React Native](https://img.shields.io/badge/React_Native-0.81-61DAFB?logo=react&logoColor=white)
 ![Expo](https://img.shields.io/badge/Expo-SDK_54-000020?logo=expo&logoColor=white)
@@ -12,13 +12,14 @@ A collection of seven mobile apps I built step by step with **React Native**, **
 
 ## Highlights
 
-- **7 working apps** built with Expo Router, typed with TypeScript, and running on Android, iOS and the web.
+- **8 working apps** built with Expo Router, typed with TypeScript, and running on Android, iOS and the web.
 - **Clean, reusable UI**: typed components, Flexbox layouts, lists with `FlatList`, and consistent styling.
 - **Real app patterns**: tab and stack navigation, dynamic routes, controlled forms with live validation, and confirmation dialogs.
 - **State management**: `useState`, `useReducer` + Context for app-wide state, and custom hooks.
 - **Performance**: debounced search, `useMemo`, `useCallback` and `useRef`.
 - **Persistence**: data saved on the device with AsyncStorage, so it survives app restarts.
 - **Device features**: location permission and reverse geocoding with `expo-location`.
+- **Full-stack networking**: an Express REST API with full CRUD and server-side search, consumed through axios with loading and error states.
 
 ## Projects
 
@@ -31,6 +32,7 @@ A collection of seven mobile apps I built step by step with **React Native**, **
 | 5 | [Global State](Lab%205/StudentDirectory) | Add, remove and reset students from any screen | `useReducer`, Context, custom hooks, typed actions |
 | 6 | [Advanced Hooks](Lab%206/StudentDirectory) | Debounced search and a Statistics dashboard | Custom hooks, `useMemo`, `useCallback`, `useRef`, `forwardRef` |
 | 7 | [Offline Storage](Lab%207/StudentDirectory) | Keeps the directory after restarts, adds location | AsyncStorage, loading states, `expo-location` |
+| 8 | [REST API](Lab%208/StudentDirectory) | Full-stack directory backed by an Express server | Express, REST, axios, CRUD, server-side search |
 
 ## Screenshots
 
@@ -69,6 +71,11 @@ A collection of seven mobile apps I built step by step with **React Native**, **
 <img src="docs/screenshots/lab-7-asyncstorage/01-persistent-list.png" width="220" alt="Persistent list"> <img src="docs/screenshots/lab-7-asyncstorage/02-statistics-clear-storage.png" width="220" alt="Statistics with Clear Storage"> <img src="docs/screenshots/lab-7-asyncstorage/03-add-student-location.png" width="220" alt="Add student with location">
 </p>
 
+### 8 · REST API
+<p>
+<img src="docs/screenshots/lab-8-rest-api/01-list-from-api.png" width="220" alt="Student list loaded from the API"> <img src="docs/screenshots/lab-8-rest-api/02-server-search.png" width="220" alt="Server-side search"> <img src="docs/screenshots/lab-8-rest-api/03-edit-bio.png" width="220" alt="Editing a bio">
+</p>
+
 <sub>Screenshots are taken from the web build at phone size. Profile photos are shown as placeholders.</sub>
 
 ## Tech Stack
@@ -80,6 +87,7 @@ A collection of seven mobile apps I built step by step with **React Native**, **
 | Navigation | Expo Router (file-based tabs and stacks) |
 | State | React hooks, `useReducer` + Context |
 | Storage | AsyncStorage |
+| Backend | Node.js, Express, REST, axios |
 | Device APIs | `expo-location` |
 | Quality | ESLint, TypeScript type-checking |
 | Version control | Git and GitHub |
@@ -95,7 +103,7 @@ npm install
 npx expo start
 ```
 
-Scan the QR code with Expo Go, or press `w` to open it in the browser. Every project runs the same way.
+Scan the QR code with Expo Go, or press `w` to open it in the browser. Every project runs the same way. Lab 8 also needs its server running: `cd server && npm install && npm start` in a second terminal.
 
 ## Repository Structure
 
@@ -108,6 +116,7 @@ mobile-application-development/
 ├── Lab 5/StudentDirectory/       Global State
 ├── Lab 6/StudentDirectory/       Advanced Hooks
 ├── Lab 7/StudentDirectory/       Offline Storage
+├── Lab 8/StudentDirectory/       REST API (app + server/)
 └── docs/screenshots/             App screenshots
 ```
 
@@ -120,4 +129,4 @@ mobile-application-development/
 - [x] Global state with `useReducer` + Context
 - [x] Performance hooks
 - [x] On-device storage with AsyncStorage
-- [ ] REST API with an Express server and axios
+- [x] REST API with an Express server and axios
