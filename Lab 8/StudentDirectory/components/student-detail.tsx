@@ -1,6 +1,6 @@
 import axios from "axios";
 import { useEffect, useState } from "react";
-import { ActivityIndicator, Alert, Platform, Pressable, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, Alert, Platform, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { useStudents } from "../context/students-context";
 import { Student } from "../data/students";
 import { showAlert } from "../services/alert";
@@ -41,6 +41,33 @@ export default function StudentDetail({ student }: StudentDetailProps) {
 
     const shown = latest && latest.id === student.id ? latest : student;
 
+    const [isEditing, setIsEditing] = useState(false);
+    const [bioDraft, setBioDraft] = useState("");
+    const [isSaving, setIsSaving] = useState(false);
+
+    useEffect(() => {
+        setIsEditing(false);
+    }, [student.id]);
+
+    const startEditing = () => {
+        setBioDraft(shown.bio);
+        setIsEditing(true);
+    };
+
+    const saveBio = async () => {
+        setIsSaving(true);
+        try {
+            const { data } = await api.patch<Student>(`/students/${student.id}`, { bio: bioDraft.trim() });
+            setLatest(data);
+            dispatch({ type: "UPDATE_STUDENT", payload: data });
+            setIsEditing(false);
+        } catch {
+            showAlert("Error", "Could not update the bio. Is the server running?");
+        } finally {
+            setIsSaving(false);
+        }
+    };
+
     const removeStudent = async () => {
         try {
             await api.delete(`/students/${student.id}`);
@@ -77,8 +104,42 @@ export default function StudentDetail({ student }: StudentDetailProps) {
 
             <View style={styles.divider} />
 
-            <Text style={styles.sectionLabel}>About</Text>
-            <Text style={styles.bio}>{shown.bio}</Text>
+            <View style={styles.sectionRow}>
+                <Text style={styles.sectionLabel}>About</Text>
+                {!isEditing && (
+                    <Pressable onPress={startEditing} hitSlop={8}>
+                        <Text style={styles.editLink}>Edit Bio</Text>
+                    </Pressable>
+                )}
+            </View>
+
+            {isEditing ? (
+                <View style={styles.editBox}>
+                    <TextInput
+                        style={styles.bioInput}
+                        value={bioDraft}
+                        onChangeText={setBioDraft}
+                        multiline
+                        autoFocus
+                        placeholder="Write a short bio..."
+                        placeholderTextColor="#94A3B8"
+                    />
+                    <View style={styles.editActions}>
+                        <Pressable style={styles.cancelButton} onPress={() => setIsEditing(false)} disabled={isSaving}>
+                            <Text style={styles.cancelText}>Cancel</Text>
+                        </Pressable>
+                        <Pressable
+                            style={[styles.saveButton, (isSaving || bioDraft.trim() === shown.bio) && styles.saveDisabled]}
+                            onPress={saveBio}
+                            disabled={isSaving || bioDraft.trim() === shown.bio}
+                        >
+                            {isSaving ? <ActivityIndicator size="small" color="#FFFFFF" /> : <Text style={styles.saveText}>Save</Text>}
+                        </Pressable>
+                    </View>
+                </View>
+            ) : (
+                <Text style={styles.bio}>{shown.bio}</Text>
+            )}
 
             <Text style={styles.sectionLabel}>Skills</Text>
             <View style={styles.skillsRow}>
@@ -97,6 +158,64 @@ export default function StudentDetail({ student }: StudentDetailProps) {
 }
 
 const styles = StyleSheet.create({
+    sectionRow: {
+        flexDirection: "row",
+        justifyContent: "space-between",
+        alignItems: "center",
+    },
+    editLink: {
+        fontSize: 12,
+        fontWeight: "600",
+        color: "#0D9488",
+        marginBottom: 6,
+    },
+    editBox: {
+        marginBottom: 14,
+    },
+    bioInput: {
+        minHeight: 70,
+        borderWidth: 1,
+        borderColor: "#CBD5E1",
+        borderRadius: 8,
+        padding: 10,
+        fontSize: 13,
+        color: "#1E293B",
+        textAlignVertical: "top",
+    },
+    editActions: {
+        flexDirection: "row",
+        justifyContent: "flex-end",
+        gap: 8,
+        marginTop: 8,
+    },
+    cancelButton: {
+        paddingHorizontal: 14,
+        paddingVertical: 8,
+        borderRadius: 8,
+        borderWidth: 1,
+        borderColor: "#CBD5E1",
+    },
+    cancelText: {
+        fontSize: 13,
+        fontWeight: "600",
+        color: "#64748B",
+    },
+    saveButton: {
+        minWidth: 64,
+        alignItems: "center",
+        paddingHorizontal: 14,
+        paddingVertical: 8,
+        borderRadius: 8,
+        backgroundColor: "#0D9488",
+    },
+    saveDisabled: {
+        backgroundColor: "#CBD5E1",
+    },
+    saveText: {
+        fontSize: 13,
+        fontWeight: "700",
+        color: "#FFFFFF",
+    },
     headerRow: {
         flexDirection: "row",
         alignItems: "center",

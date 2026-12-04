@@ -135,6 +135,30 @@ app.post("/students", (req, res) => {
     res.status(201).json(newStudent);
 });
 
+const EDITABLE_FIELDS = ["name", "studentId", "department", "bio", "skills"];
+
+app.patch("/students/:id", (req, res) => {
+    const index = students.findIndex((s) => s.id === req.params.id);
+
+    if (index === -1) {
+        return res.status(404).json({ error: "Student not found" });
+    }
+
+    const changes = {};
+    for (const field of EDITABLE_FIELDS) {
+        if (req.body && req.body[field] !== undefined) {
+            changes[field] = req.body[field];
+        }
+    }
+
+    if (Object.keys(changes).length === 0) {
+        return res.status(400).json({ error: `Send at least one of: ${EDITABLE_FIELDS.join(", ")}` });
+    }
+
+    students[index] = { ...students[index], ...changes };
+    res.json(students[index]);
+});
+
 app.delete("/students/:id", (req, res) => {
     const { id } = req.params;
     const before = students.length;
