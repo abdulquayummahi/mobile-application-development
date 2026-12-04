@@ -1,6 +1,8 @@
 import { Alert, Platform, Pressable, StyleSheet, Text, View } from "react-native";
 import { useStudents } from "../context/students-context";
 import { Student } from "../data/students";
+import { showAlert } from "../services/alert";
+import { api } from "../services/api";
 
 interface StudentDetailProps {
     student: Student;
@@ -9,8 +11,13 @@ interface StudentDetailProps {
 export default function StudentDetail({ student }: StudentDetailProps) {
     const { dispatch } = useStudents();
 
-    const removeStudent = () => {
-        dispatch({ type: "REMOVE_STUDENT", payload: student.id });
+    const removeStudent = async () => {
+        try {
+            await api.delete(`/students/${student.id}`);
+            dispatch({ type: "REMOVE_STUDENT", payload: student.id });
+        } catch {
+            showAlert("Error", "Could not remove student. Is the server running?");
+        }
     };
 
     const handleRemove = () => {

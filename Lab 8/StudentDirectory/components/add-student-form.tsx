@@ -3,6 +3,8 @@ import { useEffect, useState } from "react";
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text } from "react-native";
 import { useStudents } from "../context/students-context";
 import { Student } from "../data/students";
+import { showAlert } from "../services/alert";
+import { api } from "../services/api";
 import FormField from "./form-field";
 
 interface FormData {
@@ -107,28 +109,34 @@ export default function AddStudentForm() {
     useEffect(() => {
         if (!submitTrigger) return;
 
-        const timeoutId = setTimeout(() => {
-            const newStudent: Student = {
-                id: Date.now().toString(),
-                name: formData.name.trim(),
-                studentId: formData.studentId.trim(),
-                department: formData.department.trim(),
-                bio: formData.bio.trim(),
-                skills: formData.skillsText
-                    .split(",")
-                    .map((s) => s.trim())
-                    .filter((s) => s.length > 0),
-                avatarUrl: "https://i.pravatar.cc/150?u=" + Date.now(),
-            };
+        let cancelled = false;
 
-            setIsSubmitting(false);
-            setSubmitTrigger(false);
-            dispatch({ type: "ADD_STUDENT", payload: newStudent });
-            router.back();
-        }, 1500);
+        api.post<Student>("/students", {
+            name: formData.name.trim(),
+            studentId: formData.studentId.trim(),
+            department: formData.department.trim(),
+            bio: formData.bio.trim(),
+            skills: formData.skillsText
+                .split(",")
+                .map((s) => s.trim())
+                .filter((s) => s.length > 0),
+        })
+            .then(({ data }) => {
+                if (cancelled) return;
+                dispatch({ type: "ADD_STUDENT", payload: data });
+                router.back();
+            })
+            .catch(() => {
+                if (!cancelled) showAlert("Error", "Could not save student. Is the server running?");
+            })
+            .finally(() => {
+                if (cancelled) return;
+                setIsSubmitting(false);
+                setSubmitTrigger(false);
+            });
 
         return () => {
-            clearTimeout(timeoutId);
+            cancelled = true;
         };
     }, [submitTrigger]);
 
