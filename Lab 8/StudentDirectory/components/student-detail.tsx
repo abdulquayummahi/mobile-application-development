@@ -1,4 +1,4 @@
-import axios from "axios";
+import { isAxiosError } from "axios";
 import { useEffect, useState } from "react";
 import { ActivityIndicator, Alert, Platform, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { useStudents } from "../context/students-context";
@@ -25,7 +25,7 @@ export default function StudentDetail({ student }: StudentDetailProps) {
             })
             .catch((err) => {
                 if (cancelled) return;
-                if (axios.isAxiosError(err) && err.response?.status === 404) {
+                if (isAxiosError(err) && err.response?.status === 404) {
                     showAlert("Not Found", "This student no longer exists on the server.");
                     dispatch({ type: "REMOVE_STUDENT", payload: student.id });
                 }

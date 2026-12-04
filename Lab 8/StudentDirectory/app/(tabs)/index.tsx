@@ -4,10 +4,11 @@ import StudentItem from "@/components/student-item";
 import { Student } from "@/data/students";
 import { SafeAreaView } from "react-native-safe-area-context";
 import SearchBar from "@/components/search-bar";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import StudentDetail from "@/components/student-detail";
 import { useStudents } from "@/context/students-context";
 import { useDebounce } from "@/hooks/use-debounce";
+import { api } from "@/services/api";
 
 export default function HomeScreen() {
     const [query, setQuery] = useState<string>("");
@@ -33,14 +34,43 @@ export default function HomeScreen() {
 
     const selected = students.find((s) => s.id === selectedStudent?.id) ?? null;
 
-    const filtered = useMemo(() => {
-        return students.filter((s) => {
-            return (
-                s.name.toLowerCase().includes(debouncedQuery.toLowerCase()) ||
-                s.department.toLowerCase().includes(debouncedQuery.toLowerCase())
-            );
-        });
-    }, [students, debouncedQuery]);
+    const [results, setResults] = useState<Student[] | null>(null);
+    const [isSearching, setIsSearching] = useState(false);
+    const [searchError, setSearchError] = useState<string | null>(null);
+
+    useEffect(() => {
+        const q = debouncedQuery.trim();
+
+        if (!q) {
+            setResults(null);
+            setSearchError(null);
+            return;
+        }
+
+        let cancelled = false;
+        setIsSearching(true);
+
+        api.get<Student[]>("/students", { params: { q } })
+            .then(({ data }) => {
+                if (cancelled) return;
+                setResults(data);
+                setSearchError(null);
+            })
+            .catch(() => {
+                if (cancelled) return;
+                setResults([]);
+                setSearchError("Search failed. Is the server running?");
+            })
+            .finally(() => {
+                if (!cancelled) setIsSearching(false);
+            });
+
+        return () => {
+            cancelled = true;
+        };
+    }, [debouncedQuery, students]);
+
+    const filtered = results ?? students;
 
     if (isLoading) {
         return (
@@ -77,7 +107,9 @@ export default function HomeScreen() {
                 renderItem={({ item }) => <StudentItem student={item} onPress={handleSelect} isSelected={selectedStudent?.id === item.id} />}
                 ListEmptyComponent={
                     <View style={styles.empty}>
-                        <Text style={styles.emptyText}>No students match "{query}"</Text>
+                        <Text style={styles.emptyText}>
+                            {isSearching ? "Searching..." : searchError ?? `No students match \u201C${debouncedQuery}\u201D`}
+                        </Text>
                     </View>
                 }
             />
@@ -91,22 +123,6 @@ const styles = StyleSheet.create({
     container: {
         flex: 1,
         backgroundColor: "#F0F4F8",
-    },
-    titleContainer: {
-        flexDirection: "row",
-        alignItems: "center",
-        gap: 8,
-    },
-    stepContainer: {
-        gap: 8,
-        marginBottom: 8,
-    },
-    reactLogo: {
-        height: 178,
-        width: 290,
-        bottom: 0,
-        left: 0,
-        position: "absolute",
     },
     titleBar: {
         flexDirection: "row",

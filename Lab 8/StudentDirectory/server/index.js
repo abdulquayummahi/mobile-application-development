@@ -100,7 +100,16 @@ let students = [] = [
 ];
 
 app.get("/students", (req, res) => {
-    res.json(students);
+    const term = String(req.query.q ?? "").trim().toLowerCase();
+
+    if (!term) {
+        return res.json(students);
+    }
+
+    const results = students.filter(
+        (s) => s.name.toLowerCase().includes(term) || s.department.toLowerCase().includes(term)
+    );
+    res.json(results);
 });
 
 app.get("/students/:id", (req, res) => {
