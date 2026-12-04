@@ -1,4 +1,6 @@
-import { Alert, Platform, Pressable, StyleSheet, Text, View } from "react-native";
+import axios from "axios";
+import { useEffect, useState } from "react";
+import { ActivityIndicator, Alert, Platform, Pressable, StyleSheet, Text, View } from "react-native";
 import { useStudents } from "../context/students-context";
 import { Student } from "../data/students";
 import { showAlert } from "../services/alert";
@@ -10,6 +12,34 @@ interface StudentDetailProps {
 
 export default function StudentDetail({ student }: StudentDetailProps) {
     const { dispatch } = useStudents();
+    const [latest, setLatest] = useState<Student | null>(null);
+    const [isRefreshing, setIsRefreshing] = useState(false);
+
+    useEffect(() => {
+        let cancelled = false;
+        setIsRefreshing(true);
+
+        api.get<Student>(`/students/${student.id}`)
+            .then(({ data }) => {
+                if (!cancelled) setLatest(data);
+            })
+            .catch((err) => {
+                if (cancelled) return;
+                if (axios.isAxiosError(err) && err.response?.status === 404) {
+                    showAlert("Not Found", "This student no longer exists on the server.");
+                    dispatch({ type: "REMOVE_STUDENT", payload: student.id });
+                }
+            })
+            .finally(() => {
+                if (!cancelled) setIsRefreshing(false);
+            });
+
+        return () => {
+            cancelled = true;
+        };
+    }, [student.id, dispatch]);
+
+    const shown = latest && latest.id === student.id ? latest : student;
 
     const removeStudent = async () => {
         try {
@@ -38,18 +68,21 @@ export default function StudentDetail({ student }: StudentDetailProps) {
 
     return (
         <View style={styles.card}>
-            <Text style={styles.name}>{student.name}</Text>
-            <Text style={styles.department}>{student.department}</Text>
-            <Text style={styles.idBadge}>ID: {student.studentId}</Text>
+            <View style={styles.headerRow}>
+                <Text style={styles.name}>{shown.name}</Text>
+                {isRefreshing && <ActivityIndicator size="small" color="#0D9488" />}
+            </View>
+            <Text style={styles.department}>{shown.department}</Text>
+            <Text style={styles.idBadge}>ID: {shown.studentId}</Text>
 
             <View style={styles.divider} />
 
             <Text style={styles.sectionLabel}>About</Text>
-            <Text style={styles.bio}>{student.bio}</Text>
+            <Text style={styles.bio}>{shown.bio}</Text>
 
             <Text style={styles.sectionLabel}>Skills</Text>
             <View style={styles.skillsRow}>
-                {student.skills.map((skill, index) => (
+                {shown.skills.map((skill, index) => (
                     <View key={index} style={styles.skillBadge}>
                         <Text style={styles.skillText}>{skill}</Text>
                     </View>
@@ -64,6 +97,11 @@ export default function StudentDetail({ student }: StudentDetailProps) {
 }
 
 const styles = StyleSheet.create({
+    headerRow: {
+        flexDirection: "row",
+        alignItems: "center",
+        justifyContent: "space-between",
+    },
     card: {
         margin: 12,
         padding: 20,
