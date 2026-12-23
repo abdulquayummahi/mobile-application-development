@@ -1,6 +1,6 @@
 # Mobile App Development with React Native & Expo
 
-A collection of eight mobile apps I built step by step with **React Native**, **Expo** and **TypeScript**. Each project adds a new real-world skill, from reusable components to navigation, form validation, global state, performance hooks, on-device storage and a REST API backend.
+A collection of nine mobile apps I built step by step with **React Native**, **Expo** and **TypeScript**. Each project adds a new real-world skill, from reusable components to navigation, form validation, global state, performance hooks, on-device storage, a REST API backend, and the camera and GPS.
 
 ![React Native](https://img.shields.io/badge/React_Native-0.81-61DAFB?logo=react&logoColor=white)
 ![Expo](https://img.shields.io/badge/Expo-SDK_54-000020?logo=expo&logoColor=white)
@@ -12,13 +12,13 @@ A collection of eight mobile apps I built step by step with **React Native**, **
 
 ## Highlights
 
-- **8 working apps** built with Expo Router, typed with TypeScript, and running on Android, iOS and the web.
+- **9 working apps** built with Expo Router, typed with TypeScript, and running on Android, iOS and the web.
 - **Clean, reusable UI**: typed components, Flexbox layouts, lists with `FlatList`, and consistent styling.
 - **Real app patterns**: tab and stack navigation, dynamic routes, controlled forms with live validation, and confirmation dialogs.
 - **State management**: `useState`, `useReducer` + Context for app-wide state, and custom hooks.
 - **Performance**: debounced search, `useMemo`, `useCallback` and `useRef`.
 - **Persistence**: data saved on the device with AsyncStorage, so it survives app restarts.
-- **Device features**: location permission and reverse geocoding with `expo-location`.
+- **Device features**: camera capture, photo library, QR scanning and GPS location, with permissions handled at every step.
 - **Full-stack networking**: an Express REST API with full CRUD and server-side search, consumed through axios with loading and error states.
 
 ## Projects
@@ -33,6 +33,7 @@ A collection of eight mobile apps I built step by step with **React Native**, **
 | 6 | [Advanced Hooks](Lab%206/StudentDirectory) | Debounced search and a Statistics dashboard | Custom hooks, `useMemo`, `useCallback`, `useRef`, `forwardRef` |
 | 7 | [Offline Storage](Lab%207/StudentDirectory) | Keeps the directory after restarts, adds location | AsyncStorage, loading states, `expo-location` |
 | 8 | [REST API](Lab%208/StudentDirectory) | Full-stack directory backed by an Express server | Express, REST, axios, CRUD, server-side search |
+| 9 | [Camera & Location](Lab%209/StudentDirectory) | Profile photos, QR ID scanning and GPS location | `expo-camera`, `expo-location`, `expo-image-picker`, permissions |
 
 ## Screenshots
 
@@ -76,6 +77,11 @@ A collection of eight mobile apps I built step by step with **React Native**, **
 <img src="docs/screenshots/lab-8-rest-api/01-list-from-api.png" width="220" alt="Student list loaded from the API"> <img src="docs/screenshots/lab-8-rest-api/02-server-search.png" width="220" alt="Server-side search"> <img src="docs/screenshots/lab-8-rest-api/03-edit-bio.png" width="220" alt="Editing a bio">
 </p>
 
+### 9 · Camera & Location
+<p>
+<img src="docs/screenshots/lab-9-device-apis/02-camera.png" width="220" alt="Live camera preview"> <img src="docs/screenshots/lab-9-device-apis/03-photo-and-location.png" width="220" alt="Form with photo and location"> <img src="docs/screenshots/lab-9-device-apis/04-open-in-maps.png" width="220" alt="Student detail with Open in Maps">
+</p>
+
 <sub>Screenshots are taken from the web build at phone size. Profile photos are shown as placeholders.</sub>
 
 ## Tech Stack
@@ -88,7 +94,7 @@ A collection of eight mobile apps I built step by step with **React Native**, **
 | State | React hooks, `useReducer` + Context |
 | Storage | AsyncStorage |
 | Backend | Node.js, Express, REST, axios |
-| Device APIs | `expo-location` |
+| Device APIs | `expo-camera`, `expo-location`, `expo-image-picker` |
 | Quality | ESLint, TypeScript type-checking |
 | Version control | Git and GitHub |
 
@@ -103,7 +109,7 @@ npm install
 npx expo start
 ```
 
-Scan the QR code with Expo Go, or press `w` to open it in the browser. Every project runs the same way. Lab 8 also needs its server running: `cd server && npm install && npm start` in a second terminal.
+Scan the QR code with Expo Go, or press `w` to open it in the browser. Every project runs the same way. Labs 8 and 9 also need their server running: `cd server && npm install && npm start` in a second terminal.
 
 ## Repository Structure
 
@@ -117,6 +123,7 @@ mobile-application-development/
 ├── Lab 6/StudentDirectory/       Advanced Hooks
 ├── Lab 7/StudentDirectory/       Offline Storage
 ├── Lab 8/StudentDirectory/       REST API (app + server/)
+├── Lab 9/StudentDirectory/       Camera & Location (app + server/)
 └── docs/screenshots/             App screenshots
 ```
 
@@ -130,3 +137,4 @@ mobile-application-development/
 - [x] Performance hooks
 - [x] On-device storage with AsyncStorage
 - [x] REST API with an Express server and axios
+- [x] Camera, QR scanning and location
