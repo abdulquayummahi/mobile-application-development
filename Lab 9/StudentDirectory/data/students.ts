@@ -6,7 +6,18 @@ export interface Student {
     bio: string;
     skills: string[];
     avatarUrl: string;
+    location?: string;
+    latitude?: number;
+    longitude?: number;
 }
+
+export interface Place {
+    label: string;
+    latitude: number;
+    longitude: number;
+}
+
+export const STUDENT_ID_PATTERN = /^\d{2}-\d{5}-\d$/;
 
 export const STUDENTS: Student[] = [
     {

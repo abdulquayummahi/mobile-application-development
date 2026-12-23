@@ -3,10 +3,10 @@ const cors = require("cors");
 
 const app = express();
 
-app.use(express.json());
+app.use(express.json({ limit: "5mb" }));
 app.use(cors());
 
-let students = [] = [
+let students = [
 {
     id: "1",
     name: "Rakib Rahman",
@@ -123,7 +123,7 @@ app.get("/students/:id", (req, res) => {
 });
 
 app.post("/students", (req, res) => {
-    const { name, studentId, department, bio, skills } = req.body;
+    const { name, studentId, department, bio, skills, avatarUrl, location, latitude, longitude } = req.body ?? {};
 
     if (!name || !studentId || !department) {
         return res.status(400).json({ error: "name, studentId and department are required" });
@@ -137,7 +137,10 @@ app.post("/students", (req, res) => {
         department,
         bio: bio ?? "",
         skills: skills ?? [],
-        avatarUrl: `https://i.pravatar.cc/150?u=${id}`,
+        avatarUrl: avatarUrl ?? `https://i.pravatar.cc/150?u=${id}`,
+        location: location ?? "",
+        latitude,
+        longitude,
     };
 
     students.unshift(newStudent);
