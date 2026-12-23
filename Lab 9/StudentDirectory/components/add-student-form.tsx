@@ -1,11 +1,15 @@
+import { isAxiosError } from "axios";
 import { router } from "expo-router";
 import { useEffect, useState } from "react";
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text } from "react-native";
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { useScan } from "../context/scan-context";
 import { useStudents } from "../context/students-context";
-import { Student } from "../data/students";
+import { Place, Student, STUDENT_ID_PATTERN } from "../data/students";
 import { showAlert } from "../services/alert";
 import { api } from "../services/api";
 import FormField from "./form-field";
+import LocationField from "./location-field";
+import PhotoCapture from "./photo-capture";
 
 interface FormData {
     name: string;
@@ -22,6 +26,14 @@ interface FormErrors {
     bio?: string;
 }
 
+const EMPTY_FORM: FormData = {
+    name: "",
+    studentId: "",
+    department: "",
+    bio: "",
+    skillsText: "",
+};
+
 function validateForm(data: FormData): FormErrors {
     const newErrors: FormErrors = {};
 
@@ -31,10 +43,9 @@ function validateForm(data: FormData): FormErrors {
         newErrors.name = "Name must be at least 3 characters.";
     }
 
-    const idPattern = /^\d{2}-\d{5}-\d$/;
     if (data.studentId.trim().length === 0) {
         newErrors.studentId = "Student ID is required.";
-    } else if (!idPattern.test(data.studentId.trim())) {
+    } else if (!STUDENT_ID_PATTERN.test(data.studentId.trim())) {
         newErrors.studentId = "Format must be NN-NNNNN-N (e.g. 22-12345-1).";
     }
 
@@ -53,14 +64,11 @@ function validateForm(data: FormData): FormErrors {
 
 export default function AddStudentForm() {
     const { dispatch } = useStudents();
+    const { scannedId, setScannedId } = useScan();
 
-    const [formData, setFormData] = useState<FormData>({
-        name: "",
-        studentId: "",
-        department: "",
-        bio: "",
-        skillsText: "",
-    });
+    const [formData, setFormData] = useState<FormData>(EMPTY_FORM);
+    const [photo, setPhoto] = useState<string | null>(null);
+    const [place, setPlace] = useState<Place | null>(null);
 
     const [errors, setErrors] = useState<FormErrors>({});
     const [isSubmitting, setIsSubmitting] = useState(false);
@@ -87,6 +95,20 @@ export default function AddStudentForm() {
         const newErrors = validateForm(formData);
         setErrors(newErrors);
     }, [formData]);
+
+    useEffect(() => {
+        if (!scannedId) return;
+        setFormData((prev) => ({ ...prev, studentId: scannedId }));
+        setScannedId(null);
+    }, [scannedId, setScannedId]);
+
+    const resetForm = () => {
+        setFormData(EMPTY_FORM);
+        setPhoto(null);
+        setPlace(null);
+        setTouched({});
+        setSubmitAttempted(false);
+    };
 
     const isFormValid = Object.keys(errors).length === 0 && formData.name.length > 0 && formData.studentId.length > 0;
 
@@ -120,14 +142,24 @@ export default function AddStudentForm() {
                 .split(",")
                 .map((s) => s.trim())
                 .filter((s) => s.length > 0),
+            avatarUrl: photo ?? undefined,
+            location: place?.label,
+            latitude: place?.latitude,
+            longitude: place?.longitude,
         })
             .then(({ data }) => {
                 if (cancelled) return;
                 dispatch({ type: "ADD_STUDENT", payload: data });
+                resetForm();
                 router.back();
             })
-            .catch(() => {
-                if (!cancelled) showAlert("Error", "Could not save student. Is the server running?");
+            .catch((err) => {
+                if (cancelled) return;
+                if (isAxiosError(err) && err.response?.status === 413) {
+                    showAlert("Photo too large", "Choose a smaller photo and try again.");
+                    return;
+                }
+                showAlert("Error", "Could not save student. Is the server running?");
             })
             .finally(() => {
                 if (cancelled) return;
@@ -145,6 +177,8 @@ export default function AddStudentForm() {
             <Text style={styles.heading}>Join the Directory</Text>
             <Text style={styles.subheading}>Fill in your details below to add yourself to StudentDirectory.</Text>
 
+            <PhotoCapture value={photo} onChange={setPhoto} />
+
             <FormField
                 label="Full Name"
                 value={formData.name}
@@ -154,15 +188,22 @@ export default function AddStudentForm() {
                 error={getFieldError("name")}
             />
 
-            <FormField
-                label="Student ID"
-                value={formData.studentId}
-                onChangeText={(text) => updateField("studentId", text)}
-                onBlur={() => markTouched("studentId")}
-                placeholder="e.g. 22-12345-1"
-                autoCapitalize="none"
-                error={getFieldError("studentId")}
-            />
+            <View style={styles.idRow}>
+                <View style={styles.idField}>
+                    <FormField
+                        label="Student ID"
+                        value={formData.studentId}
+                        onChangeText={(text) => updateField("studentId", text)}
+                        onBlur={() => markTouched("studentId")}
+                        placeholder="e.g. 22-12345-1"
+                        autoCapitalize="none"
+                        error={getFieldError("studentId")}
+                    />
+                </View>
+                <Pressable style={styles.scanButton} onPress={() => router.push("/scan-id")}>
+                    <Text style={styles.scanText}>Scan ID</Text>
+                </Pressable>
+            </View>
 
             <FormField
                 label="Department"
@@ -172,6 +213,8 @@ export default function AddStudentForm() {
                 placeholder="e.g. Computer Science"
                 error={getFieldError("department")}
             />
+
+            <LocationField value={place} onChange={setPlace} />
 
             <FormField
                 label="Bio"
@@ -203,6 +246,17 @@ const styles = StyleSheet.create({
     container: { flex: 1, backgroundColor: "#FFFFFF", padding: 20 },
     heading: { fontSize: 20, fontWeight: "800", color: "#0D1F4E", marginBottom: 4 },
     subheading: { fontSize: 13, color: "#64748B", marginBottom: 24, lineHeight: 19 },
+    idRow: { flexDirection: "row", alignItems: "flex-start", gap: 10 },
+    idField: { flex: 1 },
+    scanButton: {
+        marginTop: 22,
+        height: 38,
+        justifyContent: "center",
+        paddingHorizontal: 16,
+        borderRadius: 10,
+        backgroundColor: "#0D1F4E",
+    },
+    scanText: { color: "#FFFFFF", fontWeight: "700", fontSize: 13 },
     button: {
         backgroundColor: "#0D9488",
         borderRadius: 12,
