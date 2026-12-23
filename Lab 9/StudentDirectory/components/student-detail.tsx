@@ -1,6 +1,6 @@
 import { isAxiosError } from "axios";
 import { useEffect, useState } from "react";
-import { ActivityIndicator, Alert, Platform, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { ActivityIndicator, Alert, Linking, Platform, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { useStudents } from "../context/students-context";
 import { Student } from "../data/students";
 import { showAlert } from "../services/alert";
@@ -68,6 +68,16 @@ export default function StudentDetail({ student }: StudentDetailProps) {
         }
     };
 
+    const hasCoordinates = shown.latitude !== undefined && shown.longitude !== undefined;
+
+    const openInMaps = async () => {
+        try {
+            await Linking.openURL(`https://www.google.com/maps/search/?api=1&query=${shown.latitude},${shown.longitude}`);
+        } catch {
+            showAlert("Error", "Could not open the map.");
+        }
+    };
+
     const removeStudent = async () => {
         try {
             await api.delete(`/students/${student.id}`);
@@ -100,6 +110,12 @@ export default function StudentDetail({ student }: StudentDetailProps) {
                 {isRefreshing && <ActivityIndicator size="small" color="#0D9488" />}
             </View>
             <Text style={styles.department}>{shown.department}</Text>
+            {shown.location ? <Text style={styles.location}>📍 {shown.location}</Text> : null}
+            {hasCoordinates && (
+                <Pressable style={styles.mapsButton} onPress={openInMaps}>
+                    <Text style={styles.mapsText}>Open in Maps</Text>
+                </Pressable>
+            )}
             <Text style={styles.idBadge}>ID: {shown.studentId}</Text>
 
             <View style={styles.divider} />
@@ -242,6 +258,20 @@ const styles = StyleSheet.create({
         fontSize: 13,
         color: "#0D9488",
         marginBottom: 6,
+    },
+    location: { fontSize: 13, color: "#64748B", marginTop: 4, marginBottom: 8 },
+    mapsButton: {
+        alignSelf: "flex-start",
+        backgroundColor: "#0D9488",
+        borderRadius: 8,
+        paddingHorizontal: 14,
+        paddingVertical: 8,
+        marginBottom: 12,
+    },
+    mapsText: {
+        fontSize: 13,
+        fontWeight: "700",
+        color: "#FFFFFF",
     },
     idBadge: {
         fontSize: 11,
